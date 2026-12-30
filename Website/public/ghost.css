@@ -1,0 +1,23 @@
+nav a:first-child { white-space: nowrap; }
+@media(max-width: 26rem) {
+  nav[aria-label="Main"] { gap: .6rem; padding-inline: .8rem; }
+  nav[aria-label="Main"] a[href$="#setup"] { display: none; }
+  nav[aria-label="Main"] .pill { padding-inline: .8rem; }
+}
+.ghost-demo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(96vw, 64rem);
+  margin: clamp(2rem, 5vw, 4rem) 0 0;
+  position: relative;
+  left: 50%;
+  translate: -50% 0;
+}
+.ghost-demo .phone { flex: none; width: 31%; }
+.ghost-demo .phone:first-child { transform: rotate(-4deg) translateX(-3%); }
+.ghost-demo .phone:last-child { transform: rotate(4deg) translateX(3%); }
+.ghost-demo .phone:nth-child(2) { width: 35%; z-index: 1; }
+@media(max-width: 40rem) {
+  .ghost-demo { width: 139vw; }
+}

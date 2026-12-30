@@ -1,3 +1,6 @@
+#if canImport(AliasGhost)
+import AliasGhost
+#endif
 import Foundation
 
 /// The controls in front as a short list of names. The AI picks one of them in
@@ -34,12 +37,7 @@ struct MindList {
             }
             rows.append(row)
         }
-        if rows.count > Self.most {
-            let wanted = Self.words(request).map { $0.prefix(4) }
-            let fits = rows.map { row in let own = Self.words(row.name); return wanted.count { word in own.contains { $0.hasPrefix(word) } } }
-            let best = Set(rows.indices.sorted { (-fits[$0], $0) < (-fits[$1], $1) }.prefix(Self.most))
-            rows = rows.indices.filter(best.contains).map { rows[$0] }
-        }
+        rows = Ghost.shortlist(rows, for: request, limit: Self.most, label: \.name)
         guard !rows.isEmpty else { return nil }
         self.rows = rows
     }
@@ -98,8 +96,5 @@ struct MindList {
     }
     /// "game" and "Games".
     private static func same(_ a: String, _ b: String) -> Bool { a == b || a.count > 3 && b.count > 3 && (a.hasPrefix(b.dropLast()) || b.hasPrefix(a.dropLast())) }
-    private static let small = Set("the a an to of my me i in on at for and is it this that please open show tap turn go with what how much many do does can you could take bring up get navigate switch back page pages screen tab settings setting section".split(separator: " ").map(String.init))
-    private static func words(_ text: String) -> [String] {
-        text.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init).filter { !small.contains($0) }
-    }
+    static func words(_ text: String) -> [String] { Ghost.words(text) }
 }

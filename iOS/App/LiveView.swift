@@ -1,3 +1,6 @@
+#if canImport(AliasGhost)
+import AliasGhost
+#endif
 import AVFAudio
 import SwiftUI
 import UIKit
@@ -52,7 +55,7 @@ struct LiveView: View {
         else { return nil }
         return text
     }
-    /// What Skydive said last, while the call is open.
+    /// What ghost said last, while the call is open.
     private var said: String? {
         guard live, model.ask == nil, let text = model.lastAnswer, !text.isEmpty else { return nil }
         return text
@@ -114,7 +117,6 @@ struct LiveView: View {
                             completedSetup = true
                         }, test: { showTest = true }, router: { sheet = .router }, more: { sheet = .options })
                 } else {
-                    if idle, !interrupted { MakerPills().padding(.horizontal, 22).padding(.top, 8) }
                     // Without the room, the same page scrolls.
                     ViewThatFits(in: .vertical) {
                         stage(airy: true)
@@ -123,11 +125,11 @@ struct LiveView: View {
                     }
                     .frame(maxWidth: 520, maxHeight: .infinity)
                     VStack(spacing: 14) {
-                        action
                         if !typeSize.isAccessibilitySize { disclosure }
+                        dock
                     }
                     .frame(maxWidth: 480)
-                    .padding(.horizontal, 22).padding(.top, 14).padding(.bottom, 14)
+                    .padding(.horizontal, 14).padding(.top, 14).padding(.bottom, 10)
                 }
             }
             .foregroundStyle(FlightPalette.ink)
@@ -216,10 +218,9 @@ struct LiveView: View {
 
     private var header: some View {
         HStack(spacing: 0) {
-            HStack(spacing: 6) {
-                FlightPointer().fill(FlightPalette.ink).frame(width: 17, height: 17).accessibilityHidden(true)
-                Text("Mobile Dive").font(.headline).tracking(-0.3)
-                    .lineLimit(1).minimumScaleFactor(0.72).accessibilityAddTraits(.isHeader)
+            // The main screen keeps only the way into Settings. Setup shows the whole bar.
+            if guided {
+                GhostWordmark().foregroundStyle(FlightPalette.ink).accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: 8)
             if live {
@@ -230,10 +231,12 @@ struct LiveView: View {
                 .padding(.trailing, 10).accessibilityElement(children: .combine).accessibilityLabel("Call time \(elapsed)")
             }
             if idle {
-                ShareLink(item: Maker.site) { Image(systemName: "square.and.arrow.up") }
-                    .buttonStyle(FlightIconButton()).accessibilityLabel("Share Mobile Dive").accessibilityIdentifier("flight.share")
-                tool("Help", "questionmark", id: "flight.help") { sheet = .help }
-                tool("Settings", "gearshape", id: "flight.settings") { sheet = .settings }
+                if guided {
+                    ShareLink(item: Maker.site) { Image(systemName: "square.and.arrow.up") }
+                        .buttonStyle(FlightIconButton()).accessibilityLabel("Share ALIAS - ghost").accessibilityIdentifier("flight.share")
+                    tool("Help", "questionmark", id: "flight.help") { sheet = .help }
+                }
+                if guided { tool("Settings", "gearshape", id: "flight.settings") { sheet = .settings } }
                 if canSkip {
                     tool("Close setup", "xmark", id: "flight.skip") {
                         pendingCheck = false
@@ -265,7 +268,7 @@ struct LiveView: View {
                 if airy { Spacer(minLength: 0) }
             } else {
                 if airy { Spacer(minLength: 8) }
-                if !typeSize.isAccessibilitySize || live { orb.frame(maxWidth: .infinity) }
+                if live { orb.frame(maxWidth: .infinity) }
                 if airy { Spacer(minLength: 8) }
                 message.padding(.top, airy ? 0 : 28)
                 if typeSize.isAccessibilitySize { disclosure.padding(.top, 20) }
@@ -318,7 +321,7 @@ struct LiveView: View {
         switch model.phase {
         case .idle: return micDenied ? "\(model.brain.name) needs to hear you." : model.checked ? "\(model.brain.name) can control this iPhone. The local VPN is off again." : ""
         case .live: return "Use any app. Come back here to reply or stop."
-        case .waking, .connecting, .testing: return "Keep Mobile Dive open."
+        case .waking, .connecting, .testing: return "Keep ALIAS - ghost open."
         case .sharing, .stopping: return ""
         }
     }
@@ -379,6 +382,22 @@ struct LiveView: View {
         .flightCard(radius: 29)
     }
 
+    /// The main screen's controls float over the page in one dock. Settings opens from here.
+    private var dock: some View {
+        HStack(alignment: .bottom, spacing: 8) {
+            VStack(spacing: 10) { action }
+            if idle {
+                Button { sheet = .settings } label: { Image(systemName: "gearshape") }
+                    .buttonStyle(FlightIconButton(filled: true, size: 58))
+                    .accessibilityLabel("Settings").accessibilityIdentifier("flight.settings")
+            }
+        }
+        .padding(8)
+        .background(FlightPalette.surface, in: RoundedRectangle(cornerRadius: 37, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 37, style: .continuous).strokeBorder(FlightPalette.line) }
+        .shadow(color: .black.opacity(0.10), radius: 22, y: 10)
+        .shadow(color: .black.opacity(0.05), radius: 3, y: 1)
+    }
     @ViewBuilder private var action: some View {
         if live, model.ask != nil {
             HStack(spacing: 10) {
@@ -410,7 +429,7 @@ struct LiveView: View {
             primary("Open Settings", id: "microphone", perform: AppSettings.open)
         } else {
             HStack(spacing: 10) {
-                primary(interrupted ? "Try again" : model.brain.own ? "Start talking" : "Start Skydive", id: "start", perform: model.start)
+                primary(interrupted ? "Try again" : model.brain.own ? "Start talking" : "Start ghost", id: "start", perform: model.start)
                 if !interrupted { SpeakButton() }
             }
         }
@@ -526,8 +545,8 @@ private struct MakerPills: View {
         .frame(maxWidth: .infinity, alignment: .leading).dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
     @ViewBuilder private var pills: some View {
-        Link(destination: Maker.x) { pill("Follow me on X") { Image(.xLogo).resizable().frame(width: 12, height: 12) } }.accessibilityIdentifier("flight.x")
-        Link(destination: Maker.coffee) { pill("Buy me a coffee") { Image(systemName: "cup.and.saucer.fill").font(.system(size: 13)) } }.accessibilityIdentifier("flight.coffee")
+        Link(destination: Maker.x) { pill("Author on X") { Image(.xLogo).resizable().frame(width: 12, height: 12) } }.accessibilityIdentifier("flight.x")
+        Link(destination: Maker.coffee) { pill("Support author") { Image(systemName: "cup.and.saucer.fill").font(.system(size: 13)) } }.accessibilityIdentifier("flight.coffee")
     }
     private func pill(_ words: LocalizedStringKey, @ViewBuilder icon: () -> some View) -> some View {
         HStack(spacing: 7) {

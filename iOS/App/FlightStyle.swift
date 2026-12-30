@@ -1,3 +1,6 @@
+#if canImport(AliasGhost)
+import AliasGhost
+#endif
 import SwiftUI
 
 /// Paper and ink. The cloud is the only thing with color of its own.
@@ -60,31 +63,6 @@ struct FlightIconButton: ButtonStyle {
             .frame(width: size, height: size)
             .background(filled ? FlightPalette.soft : .clear, in: Circle()).contentShape(Circle())
             .opacity(configuration.isPressed ? 0.5 : 1)
-    }
-}
-
-/// Soft tip and an asymmetric, rounded notch. This same silhouette is used at
-/// wordmark size and in the voice visualization.
-struct FlightPointer: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: 0.04, y: 0.33))
-        p.addCurve(
-            to: CGPoint(x: 0.34, y: 0.035), control1: CGPoint(x: -0.03, y: 0.1),
-            control2: CGPoint(x: 0.104, y: -0.045))
-        p.addLine(to: CGPoint(x: 0.845, y: 0.24))
-        p.addCurve(
-            to: CGPoint(x: 0.86, y: 0.62), control1: CGPoint(x: 1.045, y: 0.306),
-            control2: CGPoint(x: 1.03, y: 0.563))
-        p.addLine(to: CGPoint(x: 0.739, y: 0.653))
-        p.addQuadCurve(to: CGPoint(x: 0.645, y: 0.752), control: CGPoint(x: 0.659, y: 0.674))
-        p.addLine(to: CGPoint(x: 0.616, y: 0.857))
-        p.addCurve(
-            to: CGPoint(x: 0.232, y: 0.844), control1: CGPoint(x: 0.561, y: 1.045),
-            control2: CGPoint(x: 0.303, y: 1.037))
-        p.closeSubpath()
-        return p.applying(
-            CGAffineTransform(translationX: rect.minX, y: rect.minY).scaledBy(x: rect.width, y: rect.height))
     }
 }
 
@@ -155,7 +133,7 @@ struct FlightCloud: View {
                         if let symbol {
                             Image(systemName: symbol).font(.system(size: side * 0.36, weight: .semibold)).foregroundStyle(.white)
                         } else {
-                            FlightPointer().fill(.white).frame(width: side * 0.38, height: side * 0.38)
+                            GhostMark().fill(.white, style: FillStyle(eoFill: true)).frame(width: side * 0.48, height: side * 0.48)
                         }
                     }
                 }

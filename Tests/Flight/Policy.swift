@@ -1,7 +1,7 @@
 import Foundation
 @main enum PolicyChecks {
     static func main()throws {
-        for name in ["Clock","Calculator","Safari","Wallet","Passwords","Authenticator","Mobile Dive","1Password","Apple Store"] {
+        for name in ["Clock","Calculator","Safari","Wallet","Passwords","Authenticator","ALIAS - ghost","1Password","Apple Store"] {
             precondition(FlightPolicy.supports(.open(name)))
         }
         for name in ["","com.example.target","app://link","open\nnotes"] {
@@ -58,7 +58,7 @@ import Foundation
         for (steps, seconds) in [([["type": "computer.hold", "x": 360, "y": 320], ["type": "computer.release"]], 0.9),
                                  ([["type": "computer.move", "x": 360, "y": 320], ["type": "computer.hold"], ["type": "computer.release"]], 1.6),
                                  ([["type": "computer.hold", "from": ["x": 360, "y": 320]], ["type": "computer.release", "x": 360, "y": 320]], 0.9),
-                                 // What Skydive sends.
+                                 // What ghost sends.
                                  ([["type": "computer.move", "x": ["absolute": 360], "y": ["absolute": 320]], ["type": "computer.drag", "button": "left"], ["type": "computer.release"]], 0.9),
                                  ([["type": "computer.click", "x": 360, "y": 320, "button": "right"]], 0.9)] as [([[String: Any]], Double)] {
             var finger = PilotCursor(width: 720, height: 1280), last: PilotCommand?

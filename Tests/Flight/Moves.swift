@@ -5,6 +5,15 @@ enum RouterVault { static func read() -> String? { nil } }
 /// What a model asks for, turned into gestures. No model, network or phone.
 @main enum MoveChecks {
     static func main() {
+        var keypad = KeypadCheck()
+        precondition(!keypad.finished)
+        keypad.record(CGPoint(x: 0.8, y: 0.57), elapsed: 2)
+        keypad.record(nil, elapsed: 3)
+        keypad.record(CGPoint(x: 0.5, y: 0.69), elapsed: 1)
+        precondition(keypad.finished && keypad.result.hasPrefix("2 of 3 keys"))
+        keypad.record(.zero, elapsed: 0)
+        precondition(keypad.result.hasPrefix("2 of 3 keys"))
+
         func read(_ name: String, _ json: String, _ size: (Double, Double) = (588, 1280)) -> PhoneMove { .read(name, json, size: size) }
         // Pixels of the picture become fractions of the screen, and nothing lands outside it.
         precondition(read("tap", #"{"target":"4","x":294,"y":640}"#) == .tap(0.5, 0.5))
@@ -175,6 +184,7 @@ enum RouterVault { static func read() -> String? { nil } }
         }
         for longer in ["Google Maps", "Search for Sam", "Look up the weather and text it to Sam online", "Search Google for cats and open the first result"] { if case .page = PhoneMove.instant(longer)?.first { preconditionFailure(longer) } }
         precondition(WebPlace.name(PhoneMove.opening("Search Google for cats and open the first result")!) == "Google results for “cats”" && PhoneMove.opening("Open apple.com and tap Mac") == "https://apple.com")
+        precondition(MindTrail.reads("Stop ghost.") == .hangUp && MindTrail.reads("Stop ALIAS - ghost") == .hangUp)
         precondition(MindTrail.reads("Tap on the letter A. No, stop.") == .takenBack && MindTrail.reads("Tap Stop.") == .request && MindTrail.reads("No, stop") == .stop)
         for not in ["notes", "node.js", "3.5", "a b.com", "me@apple.com", "javascript:alert(1)", "192.168.1.1", "apple..com"] { precondition(WebPlace.address(not) == nil, not) }
         if case .gestures(let steps) = PhoneMove.read("open_app", #"{"name":"apple.com"}"#) { precondition(steps == [.page("https://apple.com")]) } else { preconditionFailure() }
@@ -209,12 +219,45 @@ enum RouterVault { static func read() -> String? { nil } }
         precondition(MindList(names, for: "Is True Tone on?")?.rows.contains { $0.item.on != nil } == false)
         names.items = (0..<90).map { control($0 == 80 ? "Privacy & Security" : "Row \($0)", 0.5, Double($0) / 100) }
         precondition(MindList(names, for: "Open the privacy page").map { $0.rows.count == MindList.most && $0.rows.last?.name == "Privacy & Security" } == true)
+        var crowded = names
+        crowded.items = (0..<80).map { control($0 == 79 ? "Mail" : "Mailboxes \($0)", 0.5, Double($0) / 100) }
+        precondition(MindList(crowded, for: "Tap Mail")?.rows.last?.name == "Mail")
+        precondition(MindList(crowded, for: "Tap Calendar")?.rows.last?.name == "Mailboxes 59")
         for (words, asks, wants) in [("Is silent mode on?", true, Bool?.none), ("Hey, tell me the price", true, nil), ("Turn on True Tone.", false, true), ("switch raise to wake off", false, false), ("Turn on True Tone and go home", false, nil), ("Open the storage page", false, nil)] { precondition(MindList.asks(words) == asks && MindList.wants(words) == wants, words) }
         names.items = [back]
         precondition(MindList(names, for: "Open the sounds page")?.rows.first?.name == "Back to Settings" && MindStep.tap(back).say == "Go back to “Settings”.")
         for (label, words, said) in [("Night Shift, 11:00 PM to 7:00 AM", "Go to the night shift page", true), ("Motion", "Reduce motion", true), ("Arcade", "Show me the Arcade games", true), ("Settings", "Open the motion settings", false), ("AirDrop", "Open the storage page", false), ("Add", "Address book", false)] { precondition(MindList.said(label, in: words) == said, label) }
         // "Go to X" is over once X is open, not a page before.
         var way = MindTrail()
+        // Each page puts its next control in the same row. Distinct iOS names
+        // count as progress even after the first rows fall out of the prompt.
+        way.begin("Look through the folders", opened: "Files", now: 0)
+        for i in 1...24 {
+            let next = MindStep.tap(control("Folder \(i)", 0.5, 0.4))
+            precondition(way.doubts(next) == nil)
+            way.did(next, trouble: nil)
+            precondition(!way.stuck)
+        }
+        precondition(way.doubts(.tap(control("FOLDER 1, 3 items", 0.5, 0.4))) == "it did that before")
+        precondition(way.doubts(step(#"{"action_type":"click","coordinate":[500,400]}"#)) == "the same step again")
+        for i in 1...3 { way.did(.tap(control("Folder \(i)", 0.5, 0.4)), trouble: nil) }
+        precondition(way.stuck)
+        way.allowed = true
+        way.did(press, trouble: nil)
+        precondition(!way.allowed)
+        way.allowed = true
+        way.did(press, trouble: "Failed")
+        precondition(!way.allowed)
+        way.allowed = true
+        way.goOn("Continue")
+        precondition(!way.allowed)
+        // Rescuing a search discards navigation evidence from the old page.
+        way.begin("Open the zoom page in Accessibility", opened: "Accessibility", now: 0)
+        way.did(words, trouble: nil)
+        way.allowed = true
+        precondition(way.rescue() != nil && !way.allowed)
+        way.did(.tap(control("Zoom", 0.5, 0.4)), trouble: nil)
+        precondition(!way.arrived)
         way.begin("Open the display and text size page in Accessibility", opened: nil, now: 0)
         precondition(MindList.several("Open the display and text size page"))
         way.begin("Open the zoom page in Accessibility", opened: "Settings", now: 0)

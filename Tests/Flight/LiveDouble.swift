@@ -105,10 +105,16 @@ enum RouterProbe {
     func sleep() {}
     func stop() { state = .waiting }
     func remove() { state = .waiting }
-    func test() async { tested = "Works · 4.1 s a step" }
+    func test() async {
+        var check = KeypadCheck()
+        for point in [(0.8, 0.57), (0.2, 0.45), (0.8, 0.45)] {
+            check.record(CGPoint(x: point.0, y: point.1), elapsed: 4.1)
+        }
+        tested = check.result
+    }
 }
 enum MindDownload { static let bytes = 2_633_581_821 }
-enum MindReport { static func text() -> String { "MOBILE DIVE DEBUG REPORT" } }
+enum MindReport { static func text() -> String { "ALIAS - ghost DEBUG REPORT" } }
 enum MindLog { static func add(_ words: String) {}; static func woke() {} }
 @MainActor final class CrashNotes { static let shared = CrashNotes(); func listen() {} }
 

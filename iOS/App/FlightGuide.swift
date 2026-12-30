@@ -47,7 +47,7 @@ struct FlightGuide: View {
             return Page(title: "Pair this iPhone again", words: "iOS no longer accepts the saved pairing. You stay signed in.", steps: ["Tap **Pair again**."] + Pairing.steps)
         }
         if model.signingIn { return Page(title: "Finish signing in", words: "Approve in the browser, then come back here.") }
-        if model.supportStep.busy { return Page(title: "Preparing your iPhone", words: "Keep Mobile Dive open. This happens once.") }
+        if model.supportStep.busy { return Page(title: "Preparing your iPhone", words: "Keep ALIAS - ghost open. This happens once.") }
         if busy {
             if !model.todo.isEmpty {
                 // The last step always turns the network on again.
@@ -58,12 +58,12 @@ struct FlightGuide: View {
         }
         if fresh {
             return Page(title: device.title.isEmpty ? "Your iPhone,\nby voice" : device.title,
-                words: device.info.isEmpty ? "Say what you need. Skydive opens apps, taps and types for you." : device.info,
-                steps: ["**Pair.** Approve Mobile Dive in Settings.", "**Check.** Make sure it can tap and type.", "**Connect.** Sign in with ChatGPT."], now: 0,
+                words: device.info.isEmpty ? "Say what you need. ghost opens apps, taps and types for you." : device.info,
+                steps: ["**Pair.** Approve ALIAS - ghost in Settings.", "**Check.** Make sure it can tap and type.", "**Connect.** Sign in with ChatGPT."], now: 0,
                 note: "You need Wi-Fi. The pairing stays on this iPhone.")
         }
         if offer {
-            return Page(title: "One small download", words: "Apple’s control files let Skydive tap, type and switch apps. iOS needs them once.",
+            return Page(title: "One small download", words: "Apple’s control files let ghost tap, type and switch apps. iOS needs them once.",
                 note: "20.5 MB from GitHub or jsDelivr. Apple gets device details to approve them.")
         }
         if complete { return Page(title: "You’re all set", words: "Start a call, share your screen and say what you need.", note: "iOS asks for your screen and microphone every time.") }
@@ -71,17 +71,17 @@ struct FlightGuide: View {
             if model.brain == .phone { return local }
             return model.brain.routed
                 ? Page(title: "Connect OpenRouter", words: "Your iPhone is ready. Connect the account that runs your own models.")
-                : Page(title: "Connect ChatGPT", words: "Your iPhone is ready. Skydive comes with ChatGPT Pro and Business Premium. Plus has a limited trial.",
+                : Page(title: "Connect ChatGPT", words: "Your iPhone is ready. Voice control is available with ChatGPT Pro and Business Premium. Plus has a limited trial.",
                     note: "Independent app. Sign-in may say Codex.")
         }
-        return Page(title: "Check your iPhone", words: "Make sure Skydive can tap and type here.",
-            steps: ["Tap **Check connection**.", "If iOS asks to add a VPN, tap **Allow** and enter your passcode.", "Keep Mobile Dive open until it’s done."],
+        return Page(title: "Check your iPhone", words: "Make sure ghost can tap and type here.",
+            steps: ["Tap **Check connection**.", "If iOS asks to add a VPN, tap **Allow** and enter your passcode.", "Keep ALIAS - ghost open until it’s done."],
             note: "The local VPN may disconnect yours. Setup may download 20.5 MB and send device details to Apple.")
     }
 
     /// Everything about getting the AI on this iPhone, on the page itself.
     private var local: Page {
-        let wait = mind.held ? "This happens once. You can use other apps meanwhile." : "This happens once. Keep Mobile Dive open."
+        let wait = mind.held ? "This happens once. You can use other apps meanwhile." : "This happens once. Keep ALIAS - ghost open."
         return switch mind.state {
         case .downloading: Page(title: "Downloading the AI", words: wait)
         case .preparing: Page(title: "Fitting it to your iPhone", words: wait)
@@ -294,11 +294,11 @@ struct FlightGuide: View {
     }
 }
 
-/// Everything about approving Mobile Dive in Settings, for setup and Help.
+/// Everything about approving ALIAS - ghost in Settings, for setup and Help.
 enum Pairing {
-    static let steps = ["Open **Settings › Privacy & Security**.", "At the bottom, tap **Developer Mode**.", "Choose **Mobile Dive** and approve."]
-    static let missing = "Wait 10 seconds with Mobile Dive open. Then close Settings from the app switcher and open it again."
-    static let restart = "Restart, unlock and tap **Turn On**. Then open Mobile Dive and pair again."
+    static let steps = ["Open **Settings › Privacy & Security**.", "At the bottom, tap **Developer Mode**.", "Choose **ALIAS - ghost** and approve."]
+    static let missing = "Wait 10 seconds with ALIAS - ghost open. Then close Settings from the app switcher and open it again."
+    static let restart = "Restart, unlock and tap **Turn On**. Then open ALIAS - ghost and pair again."
 
     struct Help: View {
         var body: some View {

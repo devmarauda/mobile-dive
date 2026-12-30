@@ -2,10 +2,10 @@ import AVFAudio
 import Foundation
 import NaturalLanguage
 
-/// Reads Skydive's answers out loud, with the better voice or the phone's own.
+/// Reads ghost's answers out loud, with the better voice or the phone's own.
 /// A call started in the background may have no app-managed audio session.
 /// In that case iOS routes the synthesizer's speech independently.
-/// The shared microphone has no echo cancelling. Skydive hears the voice too,
+/// The shared microphone has no echo cancelling. ghost hears the voice too,
 /// unless its owner chose to pause the microphone until it has finished.
 @MainActor final class SpokenReply {
     private var synthesizer = SpokenReply.fresh()
@@ -95,7 +95,7 @@ import NaturalLanguage
         let inEar = !systemSpeech && Self.inEar, open = inEar || SpeechChoice.open
         microphone.speaking(muted: !open)
         // Asked, not told, when it ends. A missed callback would leave
-        // Skydive deaf for the rest of the call.
+        // ghost deaf for the rest of the call.
         turn = Task { [weak self] in
             guard let self else { return }
             let start = now, language = Self.language(of: words)

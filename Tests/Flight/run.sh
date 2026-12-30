@@ -29,8 +29,9 @@ echo "Flight UI logs and screenshots in $d"
 # Only stage the actual views and local test model. Never pull in the live
 # account client, WebRTC, developer services or the native input library.
 mkdir "$d/App" "$d/Checks"
+cp Sources/AliasGhost/*.swift "$d/App/"
 cp Tests/Flight/Check.swift "$d/Checks/"
-cp iOS/App/{App,Brain,OnPhonePage,RouterSetup,RouterModels,YourAIPage,AdvancedPage,RouterPage,MoreOptions,TapReceipt,LiveView,Page,SettingsPage,HelpPage,BetterVoice,StartAction,FlightGuide,FlightOpening,FlightFault,FaultView,FlightSupport,FlightStyle,OwnerAsk,ScreenPose,StartGate}.swift Tests/Flight/LiveDouble.swift "$d/App/"
+cp iOS/App/{App,Brain,OnPhonePage,KeypadCheck,RouterSetup,RouterModels,YourAIPage,AdvancedPage,RouterPage,MoreOptions,TapReceipt,LiveView,Page,SettingsPage,HelpPage,BetterVoice,StartAction,FlightGuide,FlightOpening,FlightFault,FaultView,FlightSupport,FlightStyle,OwnerAsk,ScreenPose,StartGate}.swift Tests/Flight/LiveDouble.swift "$d/App/"
 cp iOS/App/{CallControl.swift,CallStage.swift,TypingLayout.swift,KeyboardLayouts.json,Voice*.swift,*.metal} "$d/App/"
 sed -n '/^enum SoloPhase /p' iOS/App/Consent.swift > "$d/App/Phase.swift"
 grep -q 'enum SoloPhase' "$d/App/Phase.swift"
@@ -52,6 +53,10 @@ options:
 settings:
   base:
     SUPPORTED_PLATFORMS: iphonesimulator
+    PRODUCT_NAME: $(TARGET_NAME)
+    IPHONEOS_DEPLOYMENT_TARGET: "27.0"
+    ALWAYS_SEARCH_USER_PATHS: NO
+    CLANG_ENABLE_MODULES: YES
     TARGETED_DEVICE_FAMILY: '1'
     GENERATE_INFOPLIST_FILE: YES
     SWIFT_VERSION: '5.0'
@@ -126,9 +131,14 @@ else
             xcrun simctl ui "$1" content_size "$FLIGHT_SIM_TEXT"
         fi
     }
+    runtime=${FLIGHT_SIM_RUNTIME:-$(xcrun simctl list runtimes -j | python3 -c '
+import json,sys
+available = [r for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and r["identifier"].startswith("com.apple.CoreSimulator.SimRuntime.iOS-27-")]
+if not available: sys.exit("Install an iOS 27 simulator runtime")
+print(max(available, key=lambda r: tuple(map(int, r["version"].split("."))))["identifier"])')}
     boots=()
     for ((n = 0; n < count; n++)); do
-        sims+=("$(xcrun simctl create 'Flight isolated touch check' "${FLIGHT_SIM_DEVICE:-com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro}" com.apple.CoreSimulator.SimRuntime.iOS-27-2)")
+        sims+=("$(xcrun simctl create 'Flight isolated touch check' "${FLIGHT_SIM_DEVICE:-com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro}" "$runtime")")
         startFlightSim "${sims[$n]}" &
         boots+=($!)
     done
@@ -182,9 +192,14 @@ plan=$(ls "$d"/Derived/Build/Products/*.xctestrun | head -1)
 tests=($(sed -nE 's/^ *func (test[A-Za-z]+)\(\).*/\1/p' Checks/Check.swift))
 [[ "${#tests[@]}" -gt 0 ]] || { echo 'No checks found' >&2; exit 1; }
 runs=()
+recorders=()
 for ((n = 0; n < count; n++)); do
     only=()
     for ((t = n; t < ${#tests[@]}; t += count)); do only+=("-only-testing:Checks/UI/${tests[$t]}"); done
+    if [[ "${FLIGHT_RECORD:-0}" == 1 ]]; then
+        xcrun simctl io "${sims[$n]}" recordVideo --codec=h264 "$d/run-$n.mov" >"video-$n.log" 2>&1 &
+        recorders+=($!)
+    fi
     xcodebuild test-without-building -xctestrun "$plan" -destination "platform=iOS Simulator,id=${sims[$n]}" \
         -parallel-testing-enabled NO -resultBundlePath "$d/share-$n.xcresult" "${only[@]}" >"test-$n.log" 2>&1 &
     runs+=($!)
@@ -196,6 +211,11 @@ for ((n = 0; n < count; n++)); do
         grep -E 'error:|TEST FAILED|TEST EXECUTE FAILED|Failing tests|failed:|^Test Case' "test-$n.log" | tail -9 | cut -c1-188 || true
         xcrun simctl io "${sims[$n]}" screenshot "$d/fail-$n.png" >/dev/null 2>&1 || true
     }
+    if [[ "${FLIGHT_RECORD:-0}" == 1 ]]; then
+        kill -INT "${recorders[$n]}" 2>/dev/null || true
+        wait "${recorders[$n]}" || true
+        test -s "$d/run-$n.mov" || result_code=1
+    fi
     xcrun xcresulttool export attachments --path "$d/share-$n.xcresult" --output-path "$d/att-$n" >"$d/export-$n.log"
 done
 passed=$(cat test-*.log | grep -cE '^Test Case .* passed' || true)
@@ -218,7 +238,7 @@ for p in sorted(Path('.').glob('att-*')):
 print('Screenshots', sorted(f.name for f in out.glob('*.png')))
 PY
 if [[ "$result_code" != 0 ]]; then exit "$result_code"; fi
-for state in guest help connect options local openrouter asking question settings tap target fault report reconnect ready sharing; do
+for state in guest help connect options local local-before local-result openrouter asking question settings tap target fault report reconnect ready sharing; do
     test -s "screenshots/$state.png" || { echo "Missing screenshot: $state" >&2; exit 1; }
 done
 grep -E '^Test Case .* passed|TEST SUCCEEDED|Executed [[:digit:]]+ test|Invalid frame dimension' test-*.log >results.txt

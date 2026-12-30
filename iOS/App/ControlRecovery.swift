@@ -46,8 +46,8 @@ struct MicWatch {
     }
 }
 
-/// Skydive hangs up about a minute after the last picture. None are sent while
-/// Mobile Dive is open or the screen is black, so it gets the last one again.
+/// ghost hangs up about a minute after the last picture. None are sent while
+/// ALIAS - ghost is open or the screen is black, so it gets the last one again.
 /// That one never counts as the current screen: no step may follow from it.
 enum HeldPicture {
     static func due(at now: Double, last: Double) -> Bool { now - last > 15 }

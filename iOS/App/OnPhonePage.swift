@@ -16,10 +16,10 @@ struct MindSections: View {
     var body: some View {
         FlightSection(footer: footer) { status.padding(18) }
         if mind.state == .ready, !mind.settling {
-            FlightSection(footer: "It always thinks when it gets stuck.") {
+            FlightSection(footer: "The test asks Local to find three keys on a sample keypad. It won’t tap your screen.") {
                 Switch(title: "Think before every step", icon: "brain", on: Binding(get: { mind.thinks }, set: { mind.thinks = $0 }))
                 Button { Task { await mind.test() } } label: {
-                    FlightRow(title: "Test it", note: note, icon: "checkmark.circle") {
+                    FlightRow(title: "Test keypad accuracy", note: note, icon: "checkmark.circle") {
                         if mind.testing { ProgressView() }
                     }
                 }
@@ -41,11 +41,11 @@ struct MindSections: View {
     }
     private var footer: LocalizedStringKey? {
         switch mind.state {
-        case .preparing, .downloading: return mind.held ? "You can use other apps meanwhile. iOS shows the progress." : "Keep Mobile Dive open until it’s done."
-        case .ready where mind.again != nil: return mind.held ? "You can use other apps meanwhile. Don’t restart this iPhone, or it starts over." : "Keep Mobile Dive open. Don’t restart this iPhone, or it starts over."
+        case .preparing, .downloading: return mind.held ? "You can use other apps meanwhile. iOS shows the progress." : "Keep ALIAS - ghost open until it’s done."
+        case .ready where mind.again != nil: return mind.held ? "You can use other apps meanwhile. Don’t restart this iPhone, or it starts over." : "Keep ALIAS - ghost open. Don’t restart this iPhone, or it starts over."
         default: break
         }
-        return mind.state == .ready ? "Quick when you name what’s on screen. Slower than Skydive on bigger tasks, with more mistakes." : nil
+        return mind.state == .ready ? "Quick when you name what’s on screen. Slower than ChatGPT on bigger tasks, with more mistakes." : nil
     }
     @ViewBuilder private var status: some View {
         switch mind.state {

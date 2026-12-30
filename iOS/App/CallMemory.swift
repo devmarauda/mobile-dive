@@ -1,7 +1,7 @@
 import Foundation
 import zlib
 
-/// What Skydive has this app keep for it: its tasks, what it was asked and its
+/// What ghost has this app keep for it: its tasks, what it was asked and its
 /// own sealed notes. When a call drops, the next one gets all of it back and
 /// knows what it was doing. It is never written down and goes with the call.
 ///

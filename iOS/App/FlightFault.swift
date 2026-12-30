@@ -13,7 +13,7 @@ struct FlightFault: Error, Equatable, Sendable {
     var fix: Fix = .retry
     /// Fixed words and numbers for the report. Never device or account text.
     var trace: String? = nil
-    /// What Skydive answered, if it was Skydive that refused.
+    /// What ChatGPT answered, if it was ChatGPT that refused.
     var trouble: ServiceTrouble? = nil
 
     var label: String { "MD-\(code)" }
@@ -34,7 +34,7 @@ extension FlightFault: LocalizedError { var errorDescription: String? { message 
 extension FlightFault {
     // MARK: 10–19 Pairing
     static let localNetwork = Self(code: 10, title: "Allow Local Network",
-        message: "iOS blocked Mobile Dive from finding this iPhone.",
+        message: "iOS blocked ALIAS - ghost from finding this iPhone.",
         steps: ["Tap **Open Settings** and turn on **Local Network**.",
                 "Not there? Open **Settings › Privacy & Security › Local Network**.",
                 "Come back and try again."], fix: .appSettings)
@@ -48,25 +48,25 @@ extension FlightFault {
         steps: ["Tap **Pair again**, then open **Settings › Privacy & Security › Developer Mode**.",
                 "Not there? Wait 10 seconds, close Settings from the app switcher and open it again.",
                 "If it’s off, turn it on. Restart, unlock, tap **Turn On** and pair again.",
-                "Choose **Mobile Dive** and approve."], fix: .pair)
+                "Choose **ALIAS - ghost** and approve."], fix: .pair)
     static let pairDeclined = Self(code: 13, title: "Pairing didn’t finish",
         message: "iOS connected but didn’t confirm the pairing.",
-        steps: ["Tap **Pair again** and choose **Mobile Dive** in Developer Mode.",
+        steps: ["Tap **Pair again** and choose **ALIAS - ghost** in Developer Mode.",
                 "If it fails twice, restart your iPhone."], fix: .pair)
     static let pairLocked = Self(code: 14, title: "Keep your iPhone unlocked",
         message: "Your iPhone locked before pairing finished.",
         steps: ["Unlock it and tap **Pair again**."], fix: .pair)
     static let pairSaved = Self(code: 15, title: "Pair this iPhone again",
-        message: "Mobile Dive couldn’t read its saved pairing.",
+        message: "ALIAS - ghost couldn’t read its saved pairing.",
         steps: ["Unlock your iPhone and tap **Pair again**."], fix: .pair)
     static let pairSetup = Self(code: 16, title: "Couldn’t start pairing",
-        message: "Mobile Dive couldn’t open its pairing service.",
-        steps: ["Close Mobile Dive from the app switcher and open it again.",
+        message: "ALIAS - ghost couldn’t open its pairing service.",
+        steps: ["Close ALIAS - ghost from the app switcher and open it again.",
                 "Tap **Pair again**. If it still fails, restart your iPhone."], fix: .pair)
 
     // MARK: 20–29 Local VPN
     static let vpnPermission = Self(code: 20, title: "Allow the local VPN",
-        message: "Mobile Dive Local only connects this iPhone to itself. iOS needs your OK to add it.",
+        message: "ALIAS - ghost Local only connects this iPhone to itself. iOS needs your OK to add it.",
         steps: ["Tap **Try again**, then **Allow**, and enter your passcode.",
                 "On a work or school iPhone, an administrator may block VPNs."])
     static let vpnStart = Self(code: 21, title: "The local VPN didn’t start",
@@ -84,61 +84,61 @@ extension FlightFault {
         steps: ["Disconnect your other VPN, or turn off its **Connect On Demand**.",
                 "Tap **Try again**."])
     static let vpnStop = Self(code: 23, title: "Turn off the local VPN",
-        message: "Mobile Dive couldn’t confirm that its local VPN is off.",
+        message: "ALIAS - ghost couldn’t confirm that its local VPN is off.",
         steps: ["Open **Settings › General › VPN & Device Management › VPN**.",
-                "Turn off **Mobile Dive Local**.",
+                "Turn off **ALIAS - ghost Local**.",
                 "Come back and try again."])
 
     // MARK: 30–39 Opening controls
     static let cellular = Self(code: 30, title: "Start once without cellular",
         message: "iOS won’t open its controls while cellular is the only network.",
         steps: ["Join Wi-Fi, or turn on **Airplane Mode** in Control Center.",
-                "Tap **Try again** and wait for Mobile Dive to connect.",
+                "Tap **Try again** and wait for ALIAS - ghost to connect.",
                 "Turn cellular back on when asked. The call keeps working."])
     static let notFound = Self(code: 31, title: "Restart to bring back controls",
-        message: "iOS isn’t running the service that lets Mobile Dive tap and type. A restart usually fixes that.",
+        message: "iOS isn’t running the service that lets ALIAS - ghost tap and type. A restart usually fixes that.",
         steps: ["Restart your iPhone and unlock it.",
-                "Join Wi-Fi, then try again in Mobile Dive.",
+                "Join Wi-Fi, then try again in ALIAS - ghost.",
                 "Still stuck? Turn **Developer Mode** off and on in **Settings › Privacy & Security**."])
     /// The same with a likelier way out, going by what this phone reports.
     static let notFoundOffline = Self(code: 31, title: "Join Wi-Fi and try again",
-        message: "Without Wi-Fi, iOS may not run the service that lets Mobile Dive tap and type.",
+        message: "Without Wi-Fi, iOS may not run the service that lets ALIAS - ghost tap and type.",
         steps: ["Join a Wi-Fi network. It doesn’t need internet access, and another phone’s hotspot works.",
                 "Tap **Try again**.",
                 "Still stuck? Restart your iPhone, unlock it and try again."])
     static let notFoundThroughVPN = Self(code: 31, title: "Turn off your other VPN",
-        message: "Mobile Dive went through your VPN and didn’t find iOS’s control service there.",
+        message: "ALIAS - ghost went through your VPN and didn’t find iOS’s control service there.",
         steps: ["Turn it off in its own app, and **Connect On Demand** too.",
-                "Tap **Try again**. Mobile Dive then uses its own local VPN.",
+                "Tap **Try again**. ALIAS - ghost then uses its own local VPN.",
                 "Still stuck? Restart your iPhone, unlock it and try again."])
     static let notFoundAfterRestart = Self(code: 31, title: "Reset Developer Mode",
-        message: "The restart didn’t bring back the iOS service that lets Mobile Dive tap and type.",
+        message: "The restart didn’t bring back the iOS service that lets ALIAS - ghost tap and type.",
         steps: ["Turn it off in **Settings › Privacy & Security › Developer Mode**. Your iPhone restarts.",
                 "Turn it on there again. After the second restart, unlock and tap **Turn On**.",
                 "Turn off other VPNs and ad blockers, then try again.",
                 "Still stuck? Tap **Details** and send the report."])
     static let occupied = Self(code: 32, title: "Another VPN is answering",
-        message: "Something else replied at the address Mobile Dive uses to reach this iPhone.",
+        message: "Something else replied at the address ALIAS - ghost uses to reach this iPhone.",
         steps: ["Turn off other VPN, proxy and ad-blocking apps.",
                 "Tap **Try again**. If it still happens, restart your iPhone."])
     static let pairingRejected = Self(code: 33, title: "Pair this iPhone again",
         message: "iOS no longer knows this pairing. That can follow a passcode change or a reset.",
         steps: ["Join Wi-Fi and tap **Pair again**.",
-                "Choose **Mobile Dive** in **Settings › Privacy & Security › Developer Mode**."], fix: .pair)
+                "Choose **ALIAS - ghost** in **Settings › Privacy & Security › Developer Mode**."], fix: .pair)
     static let identity = Self(code: 34, title: "That wasn’t this iPhone",
-        message: "Something else answered in this iPhone’s place, so Mobile Dive stopped before sending anything.",
+        message: "Something else answered in this iPhone’s place, so ALIAS - ghost stopped before sending anything.",
         steps: ["Disconnect other VPNs and try again.",
                 "Restored or replaced this iPhone? Pair it again."], fix: .pair)
     static let verification = Self(code: 35, title: "The pairing check stalled",
         message: "iOS answered, then stopped before confirming the pairing.",
         steps: ["Keep your iPhone unlocked and tap **Try again**.",
                 "If it fails twice, restart your iPhone.",
-                "Still stuck? In Mobile Dive’s settings, open **Connection** and tap **Pair again**."])
+                "Still stuck? In ALIAS - ghost’s settings, open **Connection** and tap **Pair again**."])
     static let tunnel = Self(code: 36, title: "The control connection stalled",
         message: "iOS knows this iPhone but didn’t open its secure control connection.",
         steps: ["Restart your iPhone, unlock it and try again.",
                 "Disconnect other VPNs.",
-                "Still stuck? In Mobile Dive’s settings, open **Connection** and tap **Pair again**."])
+                "Still stuck? In ALIAS - ghost’s settings, open **Connection** and tap **Pair again**."])
     static let services = Self(code: 37, title: "iOS controls didn’t respond",
         message: "The secure connection opened, but iOS didn’t list its control services.",
         steps: ["Wait a few seconds and tap **Try again**.",
@@ -146,9 +146,9 @@ extension FlightFault {
     static let locked = Self(code: 38, title: "Unlock your iPhone",
         message: "iOS only opens its controls while your iPhone is unlocked.",
         steps: ["Unlock it and tap **Try again**."])
-    static let internalProblem = Self(code: 39, title: "Something went wrong in Mobile Dive",
+    static let internalProblem = Self(code: 39, title: "Something went wrong in ALIAS - ghost",
         message: "The connection couldn’t start inside the app.",
-        steps: ["Close Mobile Dive from the app switcher and open it again.",
+        steps: ["Close ALIAS - ghost from the app switcher and open it again.",
                 "If it keeps happening, tap **Details** and send the report."])
 
     // MARK: 40–59 Developer support
@@ -175,7 +175,7 @@ extension FlightFault {
         steps: ["Tap **Try again** for a fresh copy.",
                 "If it repeats, use another network. Some replace downloads."], fix: .prepare)
     static let request = Self(code: 45, title: "iOS didn’t give a signing request",
-        message: "iOS stopped before Mobile Dive could ask Apple to approve the files.",
+        message: "iOS stopped before ALIAS - ghost could ask Apple to approve the files.",
         steps: ["Keep your iPhone unlocked and tap **Try again**.",
                 "If it fails twice, restart your iPhone."], fix: .prepare)
     static let apple = Self(code: 46, title: "Couldn’t reach Apple",
@@ -185,11 +185,11 @@ extension FlightFault {
                 "Tap **Try again**."], fix: .prepare)
     static let denied = Self(code: 47, title: "Apple didn’t approve this version",
         message: "Apple’s server declined these control files for this iPhone.",
-        steps: ["Look for a newer Mobile Dive in TestFlight.",
+        steps: ["Look for an update to ALIAS - ghost in TestFlight.",
                 "On an iOS beta, support may arrive after Apple’s next release."], fix: .prepare)
     static let install = Self(code: 48, title: "iOS didn’t install the controls",
         message: "Apple approved the files, but iOS didn’t confirm the installation.",
-        steps: ["Tap **Try again**. Mobile Dive checks what’s installed first.",
+        steps: ["Tap **Try again**. ALIAS - ghost checks what’s installed first.",
                 "If it still isn’t ready, restart your iPhone and check once more."])
     static let settling = Self(code: 49, title: "iOS is still getting ready",
         message: "The controls are installed. iOS hasn’t started them yet.",
@@ -201,35 +201,35 @@ extension FlightFault {
                 "Tap **Try again**.",
                 "Use Xcode? Connecting this iPhone to it once also updates the files."])
     static let inventory = Self(code: 51, title: "Couldn’t check what’s installed",
-        message: "iOS didn’t say whether the control files are there, so Mobile Dive changed nothing.",
+        message: "iOS didn’t say whether the control files are there, so ALIAS - ghost changed nothing.",
         steps: ["Keep your iPhone unlocked and on Wi-Fi, then tap **Try again**.",
                 "If it fails twice, restart your iPhone."])
     static let paused = Self(code: 52, title: "Setup paused",
-        message: "Mobile Dive left the screen before setup finished.",
-        steps: ["Tap **Try again** and keep Mobile Dive open. Finished downloads are kept."], fix: .prepare)
+        message: "ALIAS - ghost left the screen before setup finished.",
+        steps: ["Tap **Try again** and keep ALIAS - ghost open. Finished downloads are kept."], fix: .prepare)
 
     // MARK: 60–69 Screen and input
     static let foreground = Self(code: 60, title: "Your iPhone needs a restart",
-        message: "A part of iOS stopped answering, so Mobile Dive can’t see which app is in front.",
+        message: "A part of iOS stopped answering, so ALIAS - ghost can’t see which app is in front.",
         steps: ["Restart your iPhone, unlock it and tap **Try again**.",
                 "Still there? Close Xcode and Accessibility Inspector on your Mac, and other apps that control this iPhone."])
-    static let panelOpen = Self(code: 61, title: "Come back to Mobile Dive",
+    static let panelOpen = Self(code: 61, title: "Come back to ALIAS - ghost",
         message: "A system panel stayed open, so setup stopped.",
-        steps: ["Close the panel, stay in Mobile Dive and tap **Try again**."])
+        steps: ["Close the panel, stay in ALIAS - ghost and tap **Try again**."])
     static let networkChange = Self(code: 62, title: "The network didn’t change in time",
-        message: "Mobile Dive was waiting for you to change Airplane Mode or Cellular Data.",
+        message: "ALIAS - ghost was waiting for you to change Airplane Mode or Cellular Data.",
         steps: ["Turn cellular back on if you still need it.",
                 "Tap **Try again** when you’re ready."])
     static let home = Self(code: 63, title: "The Home Screen didn’t open",
-        message: "Mobile Dive couldn’t confirm a safe place to start.",
+        message: "ALIAS - ghost couldn’t confirm a safe place to start.",
         steps: ["Keep your iPhone unlocked and upright, then start again."])
     static let setupTimeout = Self(code: 64, title: "Setup took too long",
-        message: "Mobile Dive stopped, so its local VPN wouldn’t stay on.",
+        message: "ALIAS - ghost stopped, so its local VPN wouldn’t stay on.",
         steps: ["Tap **Try again**.",
                 "If it repeats, restart your iPhone."])
 
     static let restoreCellular = Self(code: 65, title: "Turn cellular back on",
-        message: "Mobile Dive stopped while this iPhone was offline.",
+        message: "ALIAS - ghost stopped while this iPhone was offline.",
         steps: [restoreStep], fix: .retry)
     static let restoreStep = "Turn off **Airplane Mode**, or turn **Cellular Data** back on in Control Center."
 
@@ -238,13 +238,13 @@ extension FlightFault {
         Self(code: 70, title: "Session ended", message: message)
     }
     static let microphone = Self(code: 71, title: "Microphone is off",
-        message: "Skydive can’t hear you without it.",
+        message: "ChatGPT can’t hear you without it.",
         steps: ["Tap **Open Settings** and turn on **Microphone**."], fix: .appSettings)
-    static let noMedia = Self(code: 72, title: "Skydive isn’t getting your screen",
+    static let noMedia = Self(code: 72, title: "ChatGPT isn’t getting your screen",
         message: "Your screen or microphone stopped reaching OpenAI.",
         steps: ["Start again, turn on **Microphone** and choose **Share Entire Screen**.",
                 "Check your internet connection. Need your VPN? Open the guide under **Details**."])
-    static func service(_ message: String, by name: String = "Skydive") -> Self {
+    static func service(_ message: String, by name: String = "ChatGPT") -> Self {
         Self(code: 73, title: "Couldn’t reach \(name)", message: message,
              steps: ["Check your internet connection and try again.",
                      "Need your VPN? A call replaces it. The guide under **Details** shows how to share one."])
@@ -256,33 +256,33 @@ extension FlightFault {
         let message: String, steps: [String]
         switch trouble.kind {
         case .usage:
-            message = "You’ve reached your Skydive limit."
+            message = "You’ve reached your ChatGPT usage limit."
             steps = ["See when it resets in **ChatGPT**.", "Start again after that."]
         case .access:
-            return Self(code: 76, title: "This account can’t use Skydive",
-                message: "OpenAI turned it down. Mobile Dive is free and has no plan of its own.",
-                steps: ["Check your ChatGPT plan. **Pro** and **Business Premium** include Skydive. Plus has a limited trial.",
+            return Self(code: 76, title: "This account can’t use ChatGPT",
+                message: "OpenAI turned it down. ALIAS - ghost is free and has no plan of its own.",
+                steps: ["Check your ChatGPT plan. **Pro** and **Business Premium** include access to voice control. Plus has a limited trial.",
                         "In the EEA, the UK and Switzerland, only **Business Premium** does.",
-                        "Other account? Sign out in Mobile Dive’s settings and connect again."], trace: trouble.note, trouble: trouble)
+                        "Other account? Sign out in ALIAS - ghost’s settings and connect again."], trace: trouble.note, trouble: trouble)
         case .setup:
-            message = "Skydive didn’t accept how Mobile Dive started the call."
-            steps = ["Update Mobile Dive in **TestFlight**, then try again.",
+            message = "ChatGPT didn’t accept how ALIAS - ghost started the call."
+            steps = ["Update ALIAS - ghost in **TestFlight**, then try again.",
                      "Up to date already? Tap **Details** and send the report."]
         case .expired:
-            message = "The call reached the longest time Skydive allows."
+            message = "The call reached the longest time ChatGPT allows."
             steps = ["Tap **Try again** to start a new one."]
         case .backlog, .unacknowledged, .rejected, .other:
-            message = "Skydive had a problem and couldn’t go on. Your setup is fine."
+            message = "ChatGPT had a problem and couldn’t go on. Your setup is fine."
             steps = ["Tap **Try again**.", "If it keeps happening, tap **Details** and send the report."]
         }
-        return Self(code: 75, title: "Skydive stopped the call", message: message, steps: steps, trace: trouble.note, trouble: trouble)
+        return Self(code: 75, title: "ChatGPT stopped the call", message: message, steps: steps, trace: trouble.note, trouble: trouble)
     }
 
     /// OpenAI answered the request to start a call with something else.
     static func declined(_ status: Int, _ reply: Data) -> Self {
         let event = (try? JSONSerialization.jsonObject(with: reply)) as? [String: Any] ?? [:]
         guard !(500...599).contains(status) else {
-            return Self.service("Skydive isn’t available right now. OpenAI had a problem starting the call.").traced("HTTP \(status)")
+            return Self.service("ChatGPT isn’t available right now. OpenAI had a problem starting the call.").traced("HTTP \(status)")
         }
         let trouble = ServiceTrouble(event, status: status)
         return Self.refused(trouble).traced("HTTP \(status) \(trouble.note)")
@@ -301,14 +301,14 @@ extension FlightFault {
         .refused(ServiceTrouble([:])), .refused(ServiceTrouble([:], status: 403))]
 }
 
-/// An error from Skydive, reduced to fixed words. Its own text can quote what
+/// An error from ChatGPT, reduced to fixed words. Its own text can quote what
 /// was typed or shown, so that text is never kept, displayed or reported.
 struct ServiceTrouble: Equatable, Sendable {
     enum Kind: String, Sendable {
         case backlog, unacknowledged, rejected, usage, access, expired, setup, other
     }
     let kind: Kind
-    /// Skydive's short name for the error, only if it looks like a name.
+    /// ChatGPT's short name for the error, only if it looks like a name.
     let code: String
 
     /// `status` is the answer to starting a call. It says more than the text.
@@ -340,7 +340,7 @@ struct ServiceTrouble: Equatable, Sendable {
     }
     var note: String { "\(code) \(kind.rawValue)" }
     /// During a call an error turns down one message or drops what was planned,
-    /// and Skydive looks again. It closes the call itself when it is over.
+    /// and ChatGPT looks again. It closes the call itself when it is over.
     /// Only these can't get better by carrying on.
     var ends: Bool { kind == .usage || kind == .expired }
 }

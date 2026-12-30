@@ -417,22 +417,30 @@ import DiveMind
         #endif
     }
 
-    /// One tap on a drawn keypad, the way a call asks for it.
+    /// Score three predictions without dispatching any gestures.
     func test() async {
         guard state == .ready, !testing, let picture = RouterProbe.keypad().cgImage else { return }
         testing = true
         defer { testing = false }
         do {
-            var trail = MindTrail()
-            trail.begin("Tap the 6.", opened: nil, now: 0)
-            _ = try await ask(picture, trail.words, thinking: false)
-            // The second one is as fast as in a call.
-            let start = Date(), answer = try await ask(picture, trail.words, thinking: false), spent = -start.timeIntervalSinceNow
-            let move = MindStep(answer.text)?.move
-            let arguments = move.flatMap { try? JSONSerialization.data(withJSONObject: $0.arguments) }.map { String(decoding: $0, as: UTF8.self) } ?? ""
-            let hit = move.map { RouterProbe.right($0.name, arguments) } == true
-            tested = hit ? "Works · \(spent.formatted(.number.precision(.fractionLength(1)))) s a step" : "It missed the key"
-            MindLog.add("test: \(tested ?? "") · \(answer.text.debugDescription) · \(answer.note) · \(MindLog.vitals())")
+            var check = KeypadCheck()
+            for key in KeypadCheck.keys {
+                try Task.checkCancellation()
+                guard state == .ready, ControlHost.live.phase == .idle else { break }
+                var trail = MindTrail()
+                trail.begin("Tap the \(key).", opened: nil, now: 0)
+                let start = Date()
+                let answer = try await ask(picture, trail.words, thinking: false)
+                var point: CGPoint?
+                if let move = MindStep(answer.text)?.move,
+                   let data = try? JSONSerialization.data(withJSONObject: move.arguments),
+                   case .tap(let x, let y) = PhoneMove.read(move.name, String(decoding: data, as: UTF8.self)) {
+                    point = CGPoint(x: x, y: y)
+                }
+                check.record(point, elapsed: -start.timeIntervalSinceNow)
+            }
+            tested = check.finished ? check.result : "Test interrupted"
+            MindLog.add("test: \(tested ?? "") · \(MindLog.vitals())")
         } catch {
             tested = Self.plain(error)
             MindLog.add("test failed: \(error) · \(MindLog.vitals())")
@@ -529,7 +537,7 @@ import DiveMind
         watchers.forEach(NotificationCenter.default.removeObserver)
         PhoneMind.shared.held = false
         guard let task else { BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: Self.identifier); return }
-        task.updateTitle(ok ? "The AI is ready" : "That didn’t work", subtitle: "Open Mobile Dive")
+        task.updateTitle(ok ? "The AI is ready" : "That didn’t work", subtitle: "Open ALIAS - ghost")
         task.progress.completedUnitCount = task.progress.totalUnitCount
         task.setTaskCompleted(success: ok)
         self.task = nil

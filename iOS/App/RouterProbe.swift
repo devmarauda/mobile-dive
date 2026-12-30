@@ -74,7 +74,7 @@ enum RouterProbe {
     /// Where a key is, as fractions of the screen. The six is off center, so
     /// pixels and thousandths land in different places.
     private static func spot(_ column: Int, _ row: Int) -> CGRect {
-        CGRect(x: 0.08 + 0.3 * Double(column), y: 0.4 + 0.12 * Double(row), width: 0.24, height: 0.1)
+        KeypadCheck.spot(column, row)
     }
     static func keypad() -> UIImage {
         let size = CGSize(width: 603, height: 1311), format = UIGraphicsImageRendererFormat()

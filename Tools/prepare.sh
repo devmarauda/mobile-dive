@@ -21,6 +21,10 @@ if [[ ! -d "$apple" ]]; then
     mv "$apple.part" "$apple"
 fi
 rsync -a --delete --exclude .git --exclude .build --exclude .swiftpm --exclude /python --exclude /models --exclude /skills "$apple/" "$src/CoreAIModels/"
+mkdir -p "$src/AliasGhost/Tests" "$src/AliasGhost/Sources"
+cp Package.swift "$src/AliasGhost/"
+cp -R Sources/AliasGhost "$src/AliasGhost/Sources/"
+cp -R Tests/AliasGhostTests "$src/AliasGhost/Tests/"
 cp iOS/{project.yml,Flight.entitlements} "$src/"
 ln -sfn "$repo/build/SDK/WebRTC.xcframework" "$src/WebRTC.xcframework"
 rsync -a --delete "$vendor/" "$d/engine/"

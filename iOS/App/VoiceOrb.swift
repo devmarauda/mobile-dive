@@ -1,4 +1,4 @@
-/* Mobile Dive by PallavAg · see MobileDive-LICENSE.txt */
+/* Original work by PallavAg · see MobileDive-LICENSE.txt */
 import SwiftUI
 
 struct VoiceOrb: View {

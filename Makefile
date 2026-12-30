@@ -4,6 +4,7 @@ prepare:
 # Each part stands alone, so they run side by side.
 parts := Flight/AudioQueue Flight/policy Flight/Session Flight/Screens Flight/receipts Flight/Startup Route/run
 test:
+	@swift test
 	@$(MAKE) --no-print-directory -j6 $(parts)
 $(parts):
 	@bash Tests/$@.sh

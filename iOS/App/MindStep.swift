@@ -88,7 +88,20 @@ struct MindStep {
     /// The same thing again: usually a sign that it didn't work the first time.
     func repeats(_ other: Self?) -> Bool {
         guard let other, other.kind == kind, !["scroll", "wait", "answer", "status"].contains(kind) else { return false }
-        if let a = spot("coordinate"), let b = other.spot("coordinate") { return abs(a.0 - b.0) < 35 && abs(a.1 - b.1) < 35 }
+        if let a = spot("coordinate"), let b = other.spot("coordinate") {
+            guard abs(a.0 - b.0) < 35, abs(a.1 - b.1) < 35 else { return false }
+            // Successive pages often put unrelated controls in the same row.
+            // Only iOS names can distinguish them. A picture alone cannot.
+            if let name, let previous = other.name {
+                // A value after the comma may change on the same control.
+                func title(_ label: String) -> [String] {
+                    OwnerWords.plain(String(label.prefix { $0 != "," }))
+                }
+                let current = title(name), prior = title(previous)
+                if !current.isEmpty, !prior.isEmpty, current != prior { return false }
+            }
+            return true
+        }
         return text == other.text
     }
 
@@ -155,6 +168,7 @@ struct MindTrail {
     }
     /// "And then tap C" while it is at work: what it did so far still counts.
     mutating func goOn(_ words: String) {
+        allowed = false
         own = String(words.prefix(300))
         request = words + (Self.keys(words) ? " Tap one key per step." : "")
     }
@@ -181,6 +195,8 @@ struct MindTrail {
     var stands: Bool { steps.last?.hasSuffix(Self.nothing) == true }
     private static let nothing = "(Nothing on the screen changed.)"
     mutating func did(_ step: MindStep, trouble: String?) {
+        // One approval covers one attempt, including a failed attempt.
+        allowed = false
         switch step.kind {
         case "wait": if last?.kind == "wait", stands || past.suffix(4).count(where: { $0.kind == "wait" }) == 4 { circles += 2 }
         case "scroll": if last?.kind == "scroll", stands { circles += 1 }
@@ -206,6 +222,8 @@ struct MindTrail {
     mutating func rescue() -> String? {
         guard !rescued, let page = WebPlace.lookup(own, browser: true) ?? past.last(where: { ($0.types ?? "").count > 3 })?.types.flatMap(WebPlace.results) else { return nil }
         rescued = true
+        allowed = false
+        places = []
         circles = 0
         past = []
         last = nil
@@ -254,7 +272,7 @@ struct MindTrail {
     /// Short sentences about the call itself, in English.
     static func reads(_ words: String) -> Whole {
         let plain = words.lowercased().filter { $0.isLetter || $0 == " " }.split(separator: " ").joined(separator: " ")
-        if ["hang up", "end the call", "end call", "stop the call", "goodbye", "bye", "bye bye", "stop listening", "stop mobile dive"].contains(plain) { return .hangUp }
+        if ["hang up", "end the call", "end call", "stop the call", "goodbye", "bye", "bye bye", "stop listening", "stop ghost", "stop alias ghost", "stop mobile dive"].contains(plain) { return .hangUp }
         let stops = ["stop", "stop it", "stop that", "no stop", "no no", "cancel", "cancel that", "never mind", "nevermind", "forget it"]
         if stops.contains(plain) { return .stop }
         // "Tap on the letter A. No, stop."

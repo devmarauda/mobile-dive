@@ -201,6 +201,16 @@ import XCTest
         XCTAssertTrue(button(app, "settings.brain").label.contains("OpenRouter"))
         capture(app, "ai-settings")
     }
+    func testLocalKeypad() {
+        let app = open("--test-paired", "--test-signed-in", "--test-mind")
+        button(app, "flight.settings").tap()
+        button(app, "settings.brain").tap()
+        let check = button(app, "mind.test")
+        capture(app, "local-before")
+        check.tap()
+        XCTAssertTrue(button(app, "mind.test").label.contains("2 of 3"))
+        capture(app, "local-result")
+    }
     func testForegroundTouch() {
         let app = open("--test-paired")
         defer { app.terminate() }

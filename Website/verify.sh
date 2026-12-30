@@ -16,6 +16,9 @@ class Check(HTMLParser):
 for f in ('privacy','index','waitlist'):
  text=(root/(f+'.html')).read_text()
  Check().feed(text)
+ assert 'ALIAS - ghost' in text
+ assert not re.search(r'Mobile Dive|\bSkydive\b',text)
+ assert '/ghost.png' in text
  assert not re.search(r'Mac app|\.dmg|\.zip|Dive Flight|Tailscale',text,re.I)
  assert not re.search(r'testflight[.]apple[.]com|itms-beta:',text,re.I)
  if f != 'waitlist':

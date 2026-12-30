@@ -1,8 +1,8 @@
-# Mobile Dive website
+# ALIAS - ghost website
 
 Static Firebase Hosting site for the iPhone beta. Run `bash Website/verify.sh` from the repository root. It checks local links, the rules the content security policy sets and the total size, and restores the hash-pinned legacy update for already installed desktop clients. The site does not advertise desktop downloads. Both old download URLs redirect to setup.
 
-The pages are written by hand with Tailwind classes. The phone and its demo are in `src/site.css`. After changing a page or that file, build the stylesheet:
+The pages are written by hand with Tailwind classes. The phone and its demo are in `src/site.css`. The responsive hero and navigation overrides live in `public/ghost.css`, loaded after Tailwind. After changing a page or that file, build the stylesheet:
 
 ```sh
 cd Website

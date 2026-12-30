@@ -28,7 +28,7 @@ import AVFAudio
     private(set) var airplane:AirplaneChange?
     @Published private(set) var level:Float=0
     @Published private(set) var lastAnswer:String?
-    /// A step Skydive won't take without its owner.
+    /// A step ChatGPT won't take without its owner.
     @Published private(set) var ask:OwnerAsk?
     @Published private(set) var activeSeconds=0
     @Published private(set) var events=0
@@ -51,11 +51,11 @@ import AVFAudio
     private var askedAt=0.0, renewedAt=0.0
     /// Since when this call has been up. Never, while it is dialled again.
     private var lineUp=0.0
-    /// When Mobile Dive itself was last open. Skydive hears nothing new then.
+    /// When ALIAS - ghost itself was last open. ChatGPT hears nothing new then.
     private var inFront=0.0
     private var stuck=false
     private let microphone=MicRoute()
-    /// The app Skydive opened last, while it is still the one in front.
+    /// The app ChatGPT opened last, while it is still the one in front.
     private var lastApp:String?
     /// The process in front before the owner came here.
     private var outside:Int32=0
@@ -146,7 +146,7 @@ import AVFAudio
         finish(phase == .live ? .session("Your iPhone locked, so the call ended. Start again when you’re ready."):nil,code:"locked")
     }
 
-    // MARK: Answering Skydive
+    // MARK: Answering ChatGPT
     func allow(_ yes:Bool){
         guard let ask else {return}
         choose(ask.id,yes)
@@ -167,7 +167,7 @@ import AVFAudio
         goBack()
         return true
     }
-    /// Back to where Skydive was working, once the owner has answered here.
+    /// Back to where ChatGPT was working, once the owner has answered here.
     private func goBack(){
         guard phase == .live,app.applicationState == .active,let driver else {return}
         let app=lastApp,pid=outside
@@ -179,7 +179,7 @@ import AVFAudio
     /// Without notifications there is no other way to show a question.
     private func comeForward() async {
         guard phase == .live,app.applicationState != .active,let driver,let own=Bundle.main.bundleIdentifier else {return}
-        _=await driver.issue(.open("Mobile Dive"),app:own,before:now+3)
+        _=await driver.issue(.open("ALIAS - ghost"),app:own,before:now+3)
     }
     func dismissError(){fault=nil;status="";checked=false}
     func clear(){guard phase == .idle else {return};dismissError();lastAnswer=nil}
@@ -395,7 +395,7 @@ import AVFAudio
     }
     /// iOS closes its pairing service while cellular is the only network. It
     /// opens again on Wi-Fi or offline, and a link made then keeps working after
-    /// cellular returns. The owner changes the setting, never Mobile Dive.
+    /// cellular returns. The owner changes the setting, never ALIAS - ghost.
     private func leaveCellular(_ id:UUID,path:FlightPath) async throws {
         path.mark("waiting-off")
         restoreData=true
@@ -587,10 +587,10 @@ import AVFAudio
     private func readable(_ e:Error)->FlightFault {
         if let fault=e as? FlightFault {return fault}
         if let problem=e as? FlightAssets.Problem {return problem.fault.traced("\(problem) · \(FlightAssets.source)")}
-        if let glide=e as? GlideError {return glide.account ? .account(glide.message,at:brain.account) : .service(glide.message,by:brain.routed ? "OpenRouter" : "Skydive")}
+        if let glide=e as? GlideError {return glide.account ? .account(glide.message,at:brain.account) : .service(glide.message,by:brain.routed ? "OpenRouter" : "ChatGPT")}
         let code=e as NSError
         if brain == .phone {return .session("The AI on this iPhone stopped.").traced("\(code.domain) \(code.code) \(code.localizedDescription.prefix(160))")}
-        return .service("Couldn’t reach \(brain.routed ? "OpenRouter" : "OpenAI").",by:brain.routed ? "OpenRouter" : "Skydive").traced("\(code.domain) \(code.code)")
+        return .service("Couldn’t reach \(brain.routed ? "OpenRouter" : "OpenAI").",by:brain.routed ? "OpenRouter" : "ChatGPT").traced("\(code.domain) \(code.code)")
     }
     private func check(_ id:UUID)throws {
         try Task.checkCancellation()
@@ -663,7 +663,7 @@ import AVFAudio
                         try await self.verifyFront(id,control:control,path:path)
                         await self.followFold(id,driver:control)
                         guard self.app.applicationState == .active else {throw CancellationError()}
-                        self.todo=[];self.status="Keep Mobile Dive open."
+                        self.todo=[];self.status="Keep ALIAS - ghost open."
                         // Its steps take seconds. iOS only lets an open app show this,
                         // and a call works without it.
                         if self.brain == .phone {
@@ -713,7 +713,7 @@ import AVFAudio
             switch event {
             case .failed:break
             case .success:self.notices.recovered()
-            case .review:self.notices.issue("Skydive skipped a step it isn’t allowed to take. Tell it what to do instead.")
+            case .review:self.notices.issue("ChatGPT skipped a step it isn’t allowed to take. Tell it what to do instead.")
             }
         }
         service.onFrame={ [weak self] in if self?.ticket==id {self?.frames+=1} }
@@ -961,7 +961,7 @@ import AVFAudio
         activeSeconds=Int(now-started)
         if forgotten() {finish(nil,code:"quiet");return}
         if let capture,now-capture.lastAudioAt>MicWatch.limit+2 {finish(.noMedia,code:"audio-stopped");return}
-        // Dialled again while Mobile Dive was open, so it couldn't listen yet.
+        // Dialled again while ALIAS - ghost was open, so it couldn't listen yet.
         if session?.voice.deliveredFrames==0 {session?.arm()}
         if app.applicationState == .active {inFront=now}
         if now-max(lineUp,inFront)>8 && (frames==0 || session?.voice.deliveredFrames==0) {
@@ -1050,7 +1050,7 @@ import AVFAudio
         phase = .stopping
         let path=link
         if started>0 {
-            path?.fact("Call","\(Int(now-started)) s · \(taps) taps · \(switches) app switches · \(session?.errors ?? 0) Skydive errors")
+            path?.fact("Call","\(Int(now-started)) s · \(taps) taps · \(switches) app switches · \(session?.errors ?? 0) ChatGPT errors")
         }
         if let shared=capture?.note {path?.fact("Shared picture",shared)}
         path?.mark(code,note:reason?.label)
@@ -1145,13 +1145,13 @@ import AVFAudio
         }
         guard live.phase == .idle,!live.signingIn,!setup.busy,!setup.pairing else {return}
         guard UIApplication.shared.applicationState == .background else {
-            // Mobile Dive itself was underneath Control Center.
+            // ALIAS - ghost itself was underneath Control Center.
             CallRequest.shared.ask(.start)
             return
         }
         if let fault=missing {
             // Control Center doesn't open the app or show why nothing happened.
-            live.tell(fault == .microphone ? fault.message:"Open Mobile Dive and finish setup first.")
+            live.tell(fault == .microphone ? fault.message:"Open ALIAS - ghost and finish setup first.")
             throw fault
         }
         try await live.startFromControl(received:received)
@@ -1263,7 +1263,7 @@ extension FlightLive {
         try checkControl(id)
         path.mark(state.stage)
         guard state == .ready else {
-            throw state.fault(afterInstall:false) ?? FlightFault.session("Open Mobile Dive to set up iPhone controls.")
+            throw state.fault(afterInstall:false) ?? FlightFault.session("Open ALIAS - ghost to set up iPhone controls.")
         }
         Task {await control.prepare()}
         if let pose=await pose,pose.folds {
@@ -1331,7 +1331,7 @@ final class MicRoute:@unchecked Sendable {
     /// Mean square levels: the room before the voice, and while it speaks.
     private var room=0.0,heard=0.0,count=0.0
     func use(_ next:any VoiceInput){lock.withLock{input=next}}
-    /// Mobile Dive is about to speak. Muted, the call gets silence, not a gap.
+    /// ALIAS - ghost is about to speak. Muted, the call gets silence, not a gap.
     func speaking(muted:Bool){lock.withLock{
         if !speaking {heard=0;count=0}
         speaking=true;self.muted=muted
